@@ -125,6 +125,9 @@ const SHAPES = {
     });
     return s + `<path d="M44 24 Q50 14 56 24Z" fill="#9b59b6" ${O}/>` + face(50, 58, .75);
   },
+  rosette: ({ c }) => [0, 60, 120, 180, 240, 300].map(a => `<ellipse cx="50" cy="33" rx="12" ry="21" fill="${c}" ${O} transform="rotate(${a} 50 56)"/>`).join('') +
+    `<circle cx="50" cy="56" r="17" fill="#a8dc6e" ${O}/>` + face(50, 56, .7),
+  sprouts: ({ c }) => [[30, 56, 18], [70, 56, 18], [50, 64, 23]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${O}/><path d="M${x - r * .6} ${y - r * .3} Q${x} ${y + r * .5} ${x + r * .6} ${y - r * .3}" fill="none" stroke="${INK}" stroke-width="1.8" opacity=".3"/>`).join('') + hl(42, 50, 4) + face(50, 66, .75),
   chestnut: () => `<path d="M50 14 v8" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M50 20 Q70 32 78 60 Q80 88 50 88 Q20 88 22 60 Q30 32 50 20Z" fill="#8a4b25" ${O}/><path d="M23 70 Q50 78 77 70 Q78 88 50 88 Q22 88 23 70Z" fill="#d9b48a" ${O}/>` + hl(38, 44) + face(50, 54, .8),
 };
 
@@ -152,9 +155,10 @@ const FRUITS = [
   { name: 'Nectarine', shape: 'round', c: '#ff6b4a', tex: 'crease', m: [6, 7, 8, 9] },
   { name: 'Framboise', shape: 'bumpy', c: '#ff4f79', m: [6, 7, 8, 9] },
   { name: 'Melon', shape: 'round', c: '#f2c063', top: 'none', tex: 'lines', m: [6, 7, 8, 9] },
-  { name: 'Pastèque', shape: 'watermelon', m: [7, 8] },
+  { name: 'Pastèque', shape: 'watermelon', m: [7, 8, 9] },
   { name: 'Myrtille', shape: 'round', c: '#5466c9', top: 'crown', m: [7, 8, 9] },
   { name: 'Prune', shape: 'oval', c: '#7b4fa0', vertical: true, crease: true, m: [7, 8, 9] },
+  { name: 'Groseille', shape: 'cluster', c: '#e8304a', m: [6, 7, 8] },
   { name: 'Mûre', shape: 'bumpy', c: '#4b2a5e', m: [8, 9] },
   { name: 'Raisin', shape: 'cluster', c: '#8e5bb5', m: [8, 9, 10] },
   { name: 'Figue', shape: 'drop', c: '#7d4a8c', m: [8, 9, 10] },
@@ -171,6 +175,9 @@ const LEGUMES = [
   { name: 'Chou', shape: 'leafy', c: '#b6e07c', c2: '#6cb84a', m: [1, 2, 3, 10, 11, 12] },
   { name: 'Chou-fleur', shape: 'tree', c: '#f7efd6', leaves: true, m: [1, 2, 3, 9, 10, 11, 12] },
   { name: 'Endive', shape: 'bulb', c: '#fffbea', c2: '#efe57a', lines: true, m: [1, 2, 3, 4, 10, 11, 12] },
+  { name: 'Mâche', shape: 'rosette', c: '#4f9e3a', m: [1, 2, 3, 10, 11, 12] },
+  { name: 'Chou de Bruxelles', shape: 'sprouts', c: '#8fcf5a', m: [1, 2, 10, 11, 12] },
+  { name: 'Topinambour', shape: 'oval', c: '#c9926b', nubs: true, tex: 'dots', m: [1, 2, 3, 10, 11, 12] },
   { name: 'Potiron', shape: 'squash', c: '#ff8c2a', m: [1, 9, 10, 11, 12] },
   { name: 'Champignon', shape: 'mushroom', c: '#c58e5b', m: [9, 10, 11] },
   { name: 'Épinard', shape: 'leaf', c: '#3f9b3c', m: [3, 4, 5, 9, 10, 11] },
