@@ -4,11 +4,45 @@ const O = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linec
 const BROWN = '#6b4423';
 const GREEN = '#5fb84a';
 
-const face = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
+// ---------- Thème selon la période (forçable avec ?theme=noel, ete, ...) ----------
+function easter(y) { // algorithme de Meeus
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31);
+  return new Date(y, mo - 1, ((h + l - 7 * m + 114) % 31) + 1);
+}
+function themeFor(d) {
+  const m = d.getMonth() + 1, day = d.getDate(), e = easter(d.getFullYear()), diff = (d - e) / 864e5;
+  if (m === 12) return 'noel';
+  if (m === 2 && day >= 10 && day <= 14) return 'valentin';
+  if (m === 10 && day >= 25) return 'halloween';
+  if (diff >= -7 && diff <= 1) return 'paques';
+  if (m <= 2) return 'hiver';
+  if (m <= 5) return 'printemps';
+  if (m <= 8) return 'ete';
+  return 'automne';
+}
+const THEMES = ['noel', 'hiver', 'valentin', 'printemps', 'paques', 'ete', 'automne', 'halloween'];
+const forced = new URLSearchParams(location.search).get('theme');
+const THEME = THEMES.includes(forced) ? forced : themeFor(new Date());
+
+// Accessoires posés sur chaque bouille (coordonnées relatives au visage)
+const ACC = {
+  noel: `<path d="M-16 -11 Q-14 -30 6 -35 Q20 -37 25 -24 Q14 -26 14 -11Z" fill="#e53935" ${O}/><circle cx="25" cy="-24" r="4.5" fill="#fff" ${O}/><rect x="-19" y="-16" width="38" height="8" rx="4" fill="#fff" ${O}/>`,
+  hiver: `<path d="M-16 -12 Q-16 -34 0 -34 Q16 -34 16 -12Z" fill="#3f7fd9" ${O}/><path d="M-8 -14 Q-8 -28 -3 -32 M3 -32 Q8 -28 8 -14" fill="none" stroke="#fff" stroke-width="2" opacity=".45" stroke-linecap="round"/><circle cx="0" cy="-36" r="5.5" fill="#fff" ${O}/><rect x="-19" y="-16" width="38" height="8" rx="4" fill="#9cc3f5" ${O}/>`,
+  printemps: [0, 72, 144, 216, 288].map(a => `<circle cx="${14 + 5 * Math.cos(a * Math.PI / 180)}" cy="${-15 + 5 * Math.sin(a * Math.PI / 180)}" r="4.5" fill="#ff9ec4" stroke="${INK}" stroke-width="1.5"/>`).join('') + `<circle cx="14" cy="-15" r="3.2" fill="#ffd23f" stroke="${INK}" stroke-width="1.5"/>`,
+  paques: [-1, 1].map(k => `<g transform="rotate(${k * 16} ${k * 11} -28)"><ellipse cx="${k * 11}" cy="-28" rx="6" ry="15" fill="#fff" ${O}/><ellipse cx="${k * 11}" cy="-28" rx="2.8" ry="9.5" fill="#ffb3c7"/></g>`).join(''),
+  ete: `<path d="M-18 -4 H18" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/><rect x="-16" y="-6" width="13" height="10" rx="4" fill="#1d1d1d" stroke="${INK}" stroke-width="1.5"/><rect x="3" y="-6" width="13" height="10" rx="4" fill="#1d1d1d" stroke="${INK}" stroke-width="1.5"/><path d="M-13 -3 h4 M6 -3 h4" stroke="#fff" stroke-width="1.6" opacity=".7" stroke-linecap="round"/>`,
+  automne: `<g transform="translate(6 -16) rotate(-20)"><path d="M0 0 Q0 -12 12 -12 Q12 0 0 0Z" fill="#e8731c" ${O}/><path d="M0 0 L8 -8" stroke="${INK}" stroke-width="1.5"/></g>`,
+  halloween: `<path d="M-12 -13 Q-6 -30 8 -40 Q4 -28 12 -13Z" fill="#3a2a55" ${O}/><ellipse cx="0" cy="-12" rx="22" ry="4.5" fill="#3a2a55" ${O}/><path d="M-11 -18 Q0 -16 11 -18 L11.5 -14.5 Q0 -12.5 -11.5 -14.5Z" fill="#ff8c2a"/>`,
+  valentin: `<path d="M15 -10 C5 -16 9 -24 15 -19 C21 -24 25 -16 15 -10Z" fill="#ff4f7b" ${O}/>`,
+};
+
+const face = (x, y, s = 1, acc = true) => `<g transform="translate(${x} ${y}) scale(${s})">
 <ellipse cx="-8" cy="0" rx="3" ry="3.8" fill="${INK}"/><ellipse cx="8" cy="0" rx="3" ry="3.8" fill="${INK}"/>
 <circle cx="-7" cy="-1.4" r="1.2" fill="#fff"/><circle cx="9" cy="-1.4" r="1.2" fill="#fff"/>
 <path d="M-4 5 Q0 9 4 5" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-<ellipse cx="-13.5" cy="5" rx="3.6" ry="2.1" fill="#ff6f9c" opacity=".55"/><ellipse cx="13.5" cy="5" rx="3.6" ry="2.1" fill="#ff6f9c" opacity=".55"/></g>`;
+<ellipse cx="-13.5" cy="5" rx="3.6" ry="2.1" fill="#ff6f9c" opacity=".55"/><ellipse cx="13.5" cy="5" rx="3.6" ry="2.1" fill="#ff6f9c" opacity=".55"/>${acc ? ACC[THEME] || '' : ''}</g>`;
 const hl = (x, y, r = 6) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.6}" fill="#fff" opacity=".45" transform="rotate(-35 ${x} ${y})"/>`;
 const stem = (y = 30) => `<path d="M50 ${y} Q49 ${y - 10} 54 ${y - 17}" fill="none" stroke="${BROWN}" stroke-width="4.5" stroke-linecap="round"/>`;
 const leaf = (x = 54, y = 20, c = '#7ac943') => `<path d="M${x} ${y} q12 -12 22 -4 q-10 10 -22 4z" fill="${c}" ${O}/>`;
@@ -239,5 +273,48 @@ document.addEventListener('click', (e) => {
   render();
 });
 
+// ---------- Décor du thème : personnage dans le coin + particules ----------
+const svg = (inner) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+const DECO = {
+  ete: `<g class="spin">${[...Array(10)].map((_, i) => `<path d="M50 4 V14" stroke="#ffb703" stroke-width="7" stroke-linecap="round" transform="rotate(${i * 36} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="30" fill="#ffd23f" ${O}/>` + face(50, 52),
+  noel: `<rect x="44" y="80" width="12" height="14" fill="#8a5a3c" ${O}/><path d="M50 12 L80 50 H64 L88 84 H12 L36 50 H20Z" fill="#2e9e55" ${O}/>` +
+    [[34, 74, '#e53935'], [66, 72, '#ffd23f'], [58, 44, '#3f7fd9']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${c}" ${O}/>`).join('') +
+    `<path d="M50 2 L54 10 L62 10 L56 15 L58 23 L50 18 L42 23 L44 15 L38 10 L46 10Z" fill="#ffd23f" ${O}/>` + face(50, 60, .75, false),
+  hiver: `<circle cx="50" cy="70" r="24" fill="#fff" ${O}/><circle cx="50" cy="36" r="18" fill="#fff" ${O}/><rect x="36" y="8" width="28" height="14" rx="3" fill="#3b2a20"/><rect x="30" y="20" width="40" height="5" rx="2.5" fill="#3b2a20"/>` + face(50, 38, .7),
+  printemps: [0, 60, 120, 180, 240, 300].map(a => `<ellipse cx="50" cy="24" rx="12" ry="18" fill="#ff9ec4" ${O} transform="rotate(${a} 50 50)"/>`).join('') + `<circle cx="50" cy="50" r="20" fill="#ffd23f" ${O}/>` + face(50, 50, .7, false),
+  paques: `<ellipse cx="50" cy="54" rx="30" ry="38" fill="#cdb8ff" ${O}/><path d="M22 54 l7 -7 l7 7 l7 -7 l7 7 l7 -7 l7 7 l7 -7 l7 7" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>` + face(50, 70, .8, false),
+  valentin: `<path d="M50 90 C8 62 10 20 32 16 Q44 14 50 28 Q56 14 68 16 C90 20 92 62 50 90Z" fill="#ff4f7b" ${O}/>` + face(50, 50, .85, false),
+  automne: '', halloween: '',
+};
+DECO.automne = SHAPES.mushroom({ c: '#c0602b' });
+DECO.halloween = SHAPES.squash({ c: '#ff8c2a' });
+
+const PARTICLE = {
+  noel: () => `<circle cx="5" cy="5" r="5" fill="#fff"/>`,
+  hiver: () => `<circle cx="5" cy="5" r="5" fill="#fff"/>`,
+  printemps: () => `<ellipse cx="5" cy="5" rx="5" ry="3" fill="${['#ffb3c7', '#ffd1e0', '#fff'][Math.floor(Math.random() * 3)]}"/>`,
+  paques: () => `<ellipse cx="5" cy="5" rx="5" ry="3" fill="${['#cdb8ff', '#ffd1e0', '#bff0d4'][Math.floor(Math.random() * 3)]}"/>`,
+  automne: () => `<path d="M1 9 Q1 1 9 1 Q9 9 1 9Z" fill="${['#e8731c', '#c0392b', '#d4a017', '#8a4b25'][Math.floor(Math.random() * 4)]}"/>`,
+  halloween: () => `<path d="M1 9 Q1 1 9 1 Q9 9 1 9Z" fill="${['#e8731c', '#3a2a55'][Math.floor(Math.random() * 2)]}"/>`,
+  valentin: () => `<path d="M5 9 C-2 5 1 0 5 3 C9 0 12 5 5 9Z" fill="#ff4f7b"/>`,
+};
+const SIZE = { noel: [5, 11], hiver: [4, 9], printemps: [9, 15], paques: [9, 15], automne: [14, 22], halloween: [14, 22], valentin: [10, 18] };
+
+function applyTheme() {
+  document.body.dataset.theme = THEME;
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim();
+  $('#deco').innerHTML = DECO[THEME] ? svg(DECO[THEME]) : '';
+  if (THEME === 'noel') $('#garland').innerHTML = `<svg viewBox="0 0 400 30" preserveAspectRatio="none"><path d="M0 6 Q50 24 100 6 Q150 24 200 6 Q250 24 300 6 Q350 24 400 6" fill="none" stroke="${INK}" stroke-width="2"/></svg>` +
+    [...Array(12)].map((_, i) => `<i style="left:${4 + i * 8.2}%;top:${i % 2 ? 13 : 9}px;background:${['#ff4d4d', '#ffd23f', '#4dd0e1', '#7ed957'][i % 4]};animation-delay:${(i % 3) * .5}s"></i>`).join('');
+  const make = PARTICLE[THEME];
+  if (!make) return;
+  const [a, b] = SIZE[THEME];
+  $('#fx').innerHTML = [...Array(24)].map(() => {
+    const s = a + Math.random() * (b - a);
+    return `<span style="left:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-duration:${9 + Math.random() * 9}s;animation-delay:-${Math.random() * 18}s;--sway:${(Math.random() * 60 - 30).toFixed(0)}px"><svg viewBox="0 0 10 10">${make()}</svg></span>`;
+  }).join('');
+}
+
+applyTheme();
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');

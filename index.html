@@ -20,15 +20,25 @@
     color: var(--ink);
   }
   body[data-tab="legumes"] { --accent: #4caf50; --accent-soft: #d6f2c8; }
+  body { --fg: var(--ink); }
+  body[data-theme="noel"] { --bg: #24563f; --fg: #fff8ec; }
+  body[data-theme="hiver"] { --bg: #d6e8f5; }
+  body[data-theme="valentin"] { --bg: #ffe2ea; }
+  body[data-theme="printemps"] { --bg: #e8f6da; }
+  body[data-theme="paques"] { --bg: #efe9ff; }
+  body[data-theme="ete"] { --bg: #fff0b8; }
+  body[data-theme="automne"] { --bg: #fbe1c8; }
+  body[data-theme="halloween"] { --bg: #2d2240; --fg: #fff1e0; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); }
   body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 
   header {
-    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    position: sticky; top: 0; z-index: 5; background: var(--bg); color: var(--fg);
     padding: calc(14px + env(safe-area-inset-top)) 18px 10px;
   }
-  h1 { margin: 0; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; font-weight: 800; }
+  body[data-theme="noel"] header { padding-top: calc(30px + env(safe-area-inset-top)); }
+  h1 { min-height: 52px; display: flex; align-items: center; padding-right: 64px; margin: 0; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; font-weight: 800; }
   .switcher { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
   .switcher button {
     width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--ink);
@@ -40,7 +50,20 @@
   .sub { display: flex; justify-content: center; gap: 10px; align-items: center; min-height: 28px; font-size: 14px; font-weight: 700; opacity: .75; }
   #today { border: 0; background: var(--accent); color: #fff; font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 99px; cursor: pointer; }
 
-  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; padding: 8px 16px 16px; }
+  #deco { position: absolute; right: 16px; top: calc(10px + env(safe-area-inset-top)); width: 56px; height: 56px; animation: wiggle 3s ease-in-out infinite; }
+  body[data-theme="noel"] #deco { top: calc(26px + env(safe-area-inset-top)); }
+  #deco svg { width: 100%; height: 100%; overflow: visible; }
+  .spin { transform-box: view-box; transform-origin: 50px 50px; animation: spin 18s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #garland { position: absolute; left: 0; right: 0; top: env(safe-area-inset-top); height: 28px; }
+  #garland svg { width: 100%; height: 22px; display: block; }
+  #garland i { position: absolute; width: 9px; height: 12px; border-radius: 50% 50% 45% 45%; border: 2px solid var(--ink); animation: blink 1.5s ease-in-out infinite alternate; }
+  @keyframes blink { to { opacity: .35; filter: saturate(.4); } }
+  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  #fx span { position: absolute; top: -30px; animation: fall linear infinite; }
+  #fx svg { width: 100%; height: 100%; display: block; }
+  @keyframes fall { 0% { transform: translate(0, -5vh) rotate(0); } 50% { transform: translate(var(--sway), 50vh) rotate(180deg); } 100% { transform: translate(0, 110vh) rotate(360deg); } }
+  #grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; padding: 8px 16px 16px; }
   .card {
     position: relative; display: flex; flex-direction: column; align-items: center;
     background: var(--card); border: 3px solid var(--ink); border-radius: 24px;
@@ -57,7 +80,8 @@
   .tag.end { background: #ffb3c7; }
   @keyframes pop { from { transform: scale(.7); opacity: 0; } }
   @keyframes wiggle { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-2px); } }
-  @media (prefers-reduced-motion: reduce) { .card, .card svg { animation: none !important; } }
+  .card svg { overflow: visible; }
+  @media (prefers-reduced-motion: reduce) { .card, .card svg, #deco, .spin, #garland i { animation: none !important; } #fx { display: none; } }
 
   nav {
     position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 5;
@@ -87,7 +111,10 @@
 </style>
 </head>
 <body data-tab="fruits">
+  <div id="fx" aria-hidden="true"></div>
   <header>
+    <div id="garland" aria-hidden="true"></div>
+    <div id="deco" aria-hidden="true"></div>
     <h1>🌱 Vegetafruits</h1>
     <div class="switcher">
       <button id="prev" aria-label="Mois précédent">‹</button>
