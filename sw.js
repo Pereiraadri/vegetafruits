@@ -1,5 +1,5 @@
 // Change la version quand tu modifies l'app pour forcer la mise à jour
-const CACHE = 'saison-v2';
+const CACHE = 'saison-v3';
 const FILES = ['./', './index.html', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
