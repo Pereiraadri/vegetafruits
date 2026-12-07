@@ -1,4 +1,4 @@
-# Vegefruits 🍓🥕
+# Vegetafruits 🍓🥕
 
 PWA toute simple pour voir les fruits et légumes de saison (France), mois par mois.
 
