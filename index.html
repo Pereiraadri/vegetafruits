@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>De saison</title>
+<meta name="theme-color" content="#fff3dc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="De saison">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root {
+    --ink: #3b2a20; --bg: #fff3dc; --card: #fffdf7;
+    --accent: #ff5a4e; --accent-soft: #ffd9d2;
+    font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, sans-serif;
+    color: var(--ink);
+  }
+  body[data-tab="legumes"] { --accent: #4caf50; --accent-soft: #d6f2c8; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); }
+  body { min-height: 100dvh; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+  header {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    padding: calc(14px + env(safe-area-inset-top)) 18px 10px;
+  }
+  h1 { margin: 0; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; font-weight: 800; }
+  .switcher { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+  .switcher button {
+    width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--ink);
+    background: var(--card); font-size: 22px; font-weight: 900; color: var(--ink);
+    box-shadow: 0 3px 0 var(--ink); cursor: pointer;
+  }
+  .switcher button:active { transform: translateY(3px); box-shadow: none; }
+  #month { font-size: 34px; font-weight: 900; margin: 0; text-align: center; flex: 1; }
+  .sub { display: flex; justify-content: center; gap: 10px; align-items: center; min-height: 28px; font-size: 14px; font-weight: 700; opacity: .75; }
+  #today { border: 0; background: var(--accent); color: #fff; font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 99px; cursor: pointer; }
+
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; padding: 8px 16px 16px; }
+  .card {
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    background: var(--card); border: 3px solid var(--ink); border-radius: 24px;
+    padding: 12px 8px 12px; box-shadow: 0 5px 0 var(--ink); cursor: pointer; font: inherit; color: inherit;
+    animation: pop .35s cubic-bezier(.3,1.6,.6,1) both;
+  }
+  .card:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+  .card svg { width: 100%; max-width: 120px; aspect-ratio: 1; }
+  .card:nth-child(odd) svg { animation: wiggle 3.2s ease-in-out infinite; }
+  .card:nth-child(even) svg { animation: wiggle 3.6s ease-in-out infinite reverse; }
+  .name { font-weight: 800; font-size: 17px; margin-top: 4px; }
+  .tag { position: absolute; top: -10px; right: -6px; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px; border: 2px solid var(--ink); transform: rotate(6deg); }
+  .tag.new { background: #ffe14d; }
+  .tag.end { background: #ffb3c7; }
+  @keyframes pop { from { transform: scale(.7); opacity: 0; } }
+  @keyframes wiggle { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-2px); } }
+  @media (prefers-reduced-motion: reduce) { .card, .card svg { animation: none !important; } }
+
+  nav {
+    position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 5;
+    display: flex; gap: 8px; padding: 6px; background: var(--card);
+    border: 3px solid var(--ink); border-radius: 99px; box-shadow: 0 5px 0 var(--ink);
+    max-width: 480px; margin: 0 auto;
+  }
+  .tab {
+    flex: 1; border: 0; border-radius: 99px; padding: 12px; font: inherit; font-size: 18px; font-weight: 900;
+    background: transparent; color: var(--ink); cursor: pointer; transition: background .2s;
+  }
+  .tab[aria-selected="true"] { background: var(--accent); color: #fff; }
+
+  dialog {
+    border: 3px solid var(--ink); border-radius: 28px; padding: 20px; width: min(92vw, 380px);
+    background: var(--card); color: var(--ink); box-shadow: 0 6px 0 var(--ink); text-align: center;
+  }
+  dialog::backdrop { background: rgba(59,42,32,.45); }
+  dialog[open] { animation: pop .3s cubic-bezier(.3,1.6,.6,1); }
+  #sheet-body svg { width: 160px; height: 160px; }
+  #sheet-body h2 { margin: 4px 0 14px; font-size: 28px; font-weight: 900; }
+  .months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .months span { padding: 8px 0; border-radius: 12px; font-size: 13px; font-weight: 800; background: #f1e9da; opacity: .55; }
+  .months span.on { background: var(--accent-soft); opacity: 1; }
+  .months span.cur { outline: 3px solid var(--ink); }
+  .close { margin-top: 16px; border: 3px solid var(--ink); background: var(--accent); color: #fff; font: inherit; font-weight: 900; font-size: 16px; padding: 10px 24px; border-radius: 99px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+</style>
+</head>
+<body data-tab="fruits">
+  <header>
+    <h1>🌱 De saison</h1>
+    <div class="switcher">
+      <button id="prev" aria-label="Mois précédent">‹</button>
+      <p id="month"></p>
+      <button id="next" aria-label="Mois suivant">›</button>
+    </div>
+    <div class="sub"><span id="count"></span><button id="today" hidden>Revenir à aujourd'hui</button></div>
+  </header>
+
+  <main id="grid"></main>
+
+  <nav role="tablist">
+    <button class="tab" role="tab" data-tab="fruits">🍓 Fruits</button>
+    <button class="tab" role="tab" data-tab="legumes">🥕 Légumes</button>
+  </nav>
+
+  <dialog id="sheet">
+    <div id="sheet-body"></div>
+    <form method="dialog"><button class="close">Fermer</button></form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
