@@ -52,16 +52,17 @@ const spots = (pts, c = INK, op = 0.22, r = 1.8) => pts.map(([x, y]) => `<circle
 const DOTS = [[32, 44], [68, 46], [28, 64], [72, 66], [40, 80], [60, 80], [50, 36], [38, 54], [62, 56]];
 
 const SHAPES = {
-  round: ({ c, top = 'leaf', tex }) => {
+  round: ({ c, c2, top = 'leaf', tex }) => {
     let s = top === 'leaf' ? stem(30) : '';
     s += `<circle cx="50" cy="58" r="31" fill="${c}" ${O}/>`;
     if (tex === 'dots') s += spots(DOTS, INK, 0.15, 1.5);
     if (tex === 'lines') s += [ 'M50 27 Q28 58 50 89', 'M50 27 Q72 58 50 89', 'M50 27 Q10 58 50 89', 'M50 27 Q90 58 50 89' ].map(d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="1.6" opacity=".2"/>`).join('');
+    if (tex === 'scales') for (let y = 36; y <= 84; y += 8) for (let x = 24; x <= 76; x += 8) { const xo = x + ((y / 8) % 2 ? 4 : 0); if ((xo - 50) ** 2 + (y - 58) ** 2 < 26 ** 2) s += `<path d="M${xo - 3.5} ${y} q3.5 -4 7 0" fill="none" stroke="${INK}" stroke-width="1.4" opacity=".3"/>`; }
     if (tex === 'crease') s += `<path d="M50 28 Q36 42 38 62" fill="none" stroke="${INK}" stroke-width="2" opacity=".25" stroke-linecap="round"/>`;
     s += hl(34, 42);
     if (top === 'leaf') s += leaf(54, 20);
     if (top === 'sepal') s += `<path d="M50 30 v-10" stroke="${BROWN}" stroke-width="4" stroke-linecap="round"/><path d="M50 24 L55 31 L65 29 L58 35 L61 42 L50 37 L39 42 L42 35 L35 29 L45 31Z" fill="#5cb85c" ${O}/>`;
-    if (top === 'crown') s += `<path d="M42 28 L46 33 L50 25 L54 33 L58 28 L57 36 L43 36Z" fill="#2f3f8f" ${O}/>`;
+    if (top === 'crown') s += `<path d="M42 28 L46 33 L50 25 L54 33 L58 28 L57 36 L43 36Z" fill="${c2 || '#2f3f8f'}" ${O}/>`;
     return s + face(50, 62);
   },
   pear: ({ c }) => stem(24) + `<path d="M50 20 C42 20 42 34 38 44 C24 56 24 90 50 90 C76 90 76 56 62 44 C58 34 58 20 50 20Z" fill="${c}" ${O}/>` + hl(40, 58) + leaf(54, 14) + face(50, 68),
@@ -162,6 +163,11 @@ const SHAPES = {
   rosette: ({ c }) => [0, 60, 120, 180, 240, 300].map(a => `<ellipse cx="50" cy="33" rx="12" ry="21" fill="${c}" ${O} transform="rotate(${a} 50 56)"/>`).join('') +
     `<circle cx="50" cy="56" r="17" fill="#a8dc6e" ${O}/>` + face(50, 56, .7),
   sprouts: ({ c }) => [[30, 56, 18], [70, 56, 18], [50, 64, 23]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${O}/><path d="M${x - r * .6} ${y - r * .3} Q${x} ${y + r * .5} ${x + r * .6} ${y - r * .3}" fill="none" stroke="${INK}" stroke-width="1.8" opacity=".3"/>`).join('') + hl(42, 50, 4) + face(50, 66, .75),
+  banana: () => `<path d="M24 26 C10 60 40 90 86 78 L88 68 C58 72 36 54 34 26Z" fill="#ffd23f" ${O}/><path d="M24 26 l-2 -8 l10 -2 l2 10Z" fill="#7a5a2a" ${O}/><path d="M86 78 l5 -1 l-1 -8 l-2 -1Z" fill="#5a4320" stroke="${INK}" stroke-width="2"/><path d="M30 40 C30 60 50 76 76 76" fill="none" stroke="#fff" stroke-width="3" opacity=".4" stroke-linecap="round"/>` + face(48, 68, .7),
+  pineapple: () => thick('M50 40 Q40 22 30 18', '#4caf50', 7) + thick('M50 40 Q50 18 50 6', '#4caf50', 7) + thick('M50 40 Q60 22 70 18', '#4caf50', 7) + thick('M50 40 Q44 28 40 12', '#3f9b3c', 6) + thick('M50 40 Q56 28 60 12', '#3f9b3c', 6) +
+    `<ellipse cx="50" cy="66" rx="25" ry="28" fill="#f7b733" ${O}/>` + ['M30 50 L62 90', 'M38 40 L74 80', 'M28 66 L48 92', 'M70 50 L38 90', 'M62 40 L26 80', 'M72 66 L52 92'].map(d => `<path d="${d}" stroke="${INK}" stroke-width="1.6" opacity=".25"/>`).join('') + face(50, 68, .8),
+  mango: ({ id }) => `<defs><linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0"><stop offset=".2" stop-color="#ffc533"/><stop offset=".65" stop-color="#ff7043"/><stop offset="1" stop-color="#e53950"/></linearGradient></defs>` + stem(26) +
+    `<path d="M32 28 Q62 14 78 42 Q92 74 60 86 Q24 94 20 62 Q18 38 32 28Z" fill="url(#${id})" ${O}/>` + hl(34, 46) + leaf(54, 16) + face(52, 60),
   avocado: () => `<path d="M50 14 C40 14 40 30 36 40 C20 54 20 92 50 92 C80 92 80 54 64 40 C60 30 60 14 50 14Z" fill="#3f6b2a" ${O}/>` +
     `<path d="M50 21 C43 21 43 34 40 43 C27 56 28 85 50 85 C72 85 73 56 60 43 C57 34 57 21 50 21Z" fill="#d6ec92" ${O}/>` +
     `<circle cx="50" cy="66" r="13" fill="#9b5a2e" ${O}/>` + hl(45, 61, 4) + face(50, 42, .65),
@@ -176,11 +182,17 @@ const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const FRUITS = [
   { name: 'Pomme', shape: 'round', c: '#ff5a4e', m: [1, 2, 3, 4, 8, 9, 10, 11, 12] },
   { name: 'Poire', shape: 'pear', c: '#c9d94a', m: [1, 2, 3, 8, 9, 10, 11, 12] },
-  { name: 'Orange', note: 'Surtout d’Espagne.', shape: 'round', c: '#ff9f1c', tex: 'dots', m: [1, 2, 3, 4, 12] },
+  { name: 'Orange', imp: true, note: 'Surtout d’Espagne.', shape: 'round', c: '#ff9f1c', tex: 'dots', m: [1, 2, 3, 4, 12] },
   { name: 'Clémentine', alias: 'mandarine', note: 'Surtout de Corse.', shape: 'round', c: '#ff7a00', top: 'none', tex: 'dots', m: [1, 2, 11, 12] },
-  { name: 'Citron', note: 'Surtout d’Espagne et de Corse.', shape: 'oval', c: '#ffe14d', nubs: true, tex: 'dots', m: [1, 2, 3, 4, 12] },
+  { name: 'Citron', imp: true, note: 'Surtout d’Espagne (un peu de Corse).', shape: 'oval', c: '#ffe14d', nubs: true, tex: 'dots', m: [1, 2, 3, 4, 12] },
   { name: 'Pamplemousse', alias: 'pomelo', note: 'Surtout de Corse.', shape: 'round', c: '#ffb36b', top: 'none', tex: 'dots', m: [1, 2, 3, 4] },
-  { name: 'Avocat', shape: 'avocado', note: 'Importé, surtout d’Espagne : il ne pousse pas en France métropolitaine.', m: [1, 2, 3, 4, 11, 12] },
+  { name: 'Avocat', shape: 'avocado', imp: true, note: 'Importé, surtout d’Espagne : il ne pousse pas en France métropolitaine.', m: [1, 2, 3, 4, 11, 12] },
+  { name: 'Litchi', shape: 'round', c: '#e04a5f', tex: 'scales', imp: true, note: 'Importé de Madagascar ou de La Réunion, le fruit des fêtes.', m: [1, 11, 12] },
+  { name: 'Ananas', shape: 'pineapple', imp: true, note: 'Importé (Costa Rica, Côte d’Ivoire) ou de La Réunion pour l’ananas Victoria.', m: [1, 2, 3, 10, 11, 12] },
+  { name: 'Mangue', shape: 'mango', imp: true, note: 'Importée (Pérou, Brésil, Afrique de l’Ouest).', m: [1, 2, 3, 4, 5, 11, 12] },
+  { name: 'Fruit de la passion', shape: 'round', c: '#5b2c6f', tex: 'dots', alias: 'maracuja passion', imp: true, note: 'Importé (Afrique, Amérique du Sud) ou de La Réunion.', m: [1, 2, 3, 10, 11, 12] },
+  { name: 'Grenade', shape: 'round', c: '#c62b3b', c2: '#8e1f2b', top: 'crown', imp: true, note: 'Importée, surtout d’Espagne.', m: [1, 9, 10, 11, 12] },
+  { name: 'Banane', shape: 'banana', imp: true, note: 'Toute l’année. Souvent des Antilles françaises (Guadeloupe, Martinique), sinon d’Afrique ou d’Amérique latine.', m: ALL },
   { name: 'Kiwi', shape: 'oval', c: '#9b6b3c', tex: 'dots', m: [1, 2, 3, 4, 11, 12] },
   { name: 'Kaki', shape: 'round', c: '#ff8c1a', top: 'sepal', m: [10, 11, 12] },
   { name: 'Châtaigne', alias: 'marron', shape: 'chestnut', m: [10, 11, 12] },
@@ -253,7 +265,7 @@ function render() {
   document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', !state.q && b.dataset.tab === state.tab));
   document.body.dataset.tab = state.tab;
   $('#clear').hidden = !state.q;
-  const card = (i, tag, off = false) => `<button class="card${off ? ' off' : ''}" data-k="${key(i)}">${tag}${draw(i)}<span class="name">${i.name}</span></button>`;
+  const card = (i, tag, off = false) => `<button class="card${off ? ' off' : ''}" data-k="${key(i)}">${tag}${i.imp ? '<span class="tag imp">🌍 Importé</span>' : ''}${draw(i)}<span class="name">${i.name}</span></button>`;
 
   if (state.q) { // recherche dans les fruits ET les légumes, quel que soit le mois
     const q = norm(state.q), q2 = q.replace(/s$/, '');
@@ -264,7 +276,7 @@ function render() {
       : `<p class="empty">Rien trouvé pour « ${state.q.replace(/[<>&"]/g, '')} » 🥲<br>Il n'est peut-être pas encore dans l'app.</p>`;
     return;
   }
-  const list = (state.tab === 'fruits' ? FRUITS : LEGUMES).filter((i) => i.m.includes(state.month));
+  const list = (state.tab === 'fruits' ? FRUITS : LEGUMES).filter((i) => i.m.includes(state.month)).sort((a, b) => !!a.imp - !!b.imp); // produits français d'abord
   $('#count').textContent = `${list.length} ${state.tab === 'fruits' ? 'fruits' : 'légumes'} de saison`;
   $('#grid').innerHTML = list.map((i) => {
     const full = i.m.length === 12;
