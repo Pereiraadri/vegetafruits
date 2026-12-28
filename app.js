@@ -162,6 +162,9 @@ const SHAPES = {
   rosette: ({ c }) => [0, 60, 120, 180, 240, 300].map(a => `<ellipse cx="50" cy="33" rx="12" ry="21" fill="${c}" ${O} transform="rotate(${a} 50 56)"/>`).join('') +
     `<circle cx="50" cy="56" r="17" fill="#a8dc6e" ${O}/>` + face(50, 56, .7),
   sprouts: ({ c }) => [[30, 56, 18], [70, 56, 18], [50, 64, 23]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${O}/><path d="M${x - r * .6} ${y - r * .3} Q${x} ${y + r * .5} ${x + r * .6} ${y - r * .3}" fill="none" stroke="${INK}" stroke-width="1.8" opacity=".3"/>`).join('') + hl(42, 50, 4) + face(50, 66, .75),
+  avocado: () => `<path d="M50 14 C40 14 40 30 36 40 C20 54 20 92 50 92 C80 92 80 54 64 40 C60 30 60 14 50 14Z" fill="#3f6b2a" ${O}/>` +
+    `<path d="M50 21 C43 21 43 34 40 43 C27 56 28 85 50 85 C72 85 73 56 60 43 C57 34 57 21 50 21Z" fill="#d6ec92" ${O}/>` +
+    `<circle cx="50" cy="66" r="13" fill="#9b5a2e" ${O}/>` + hl(45, 61, 4) + face(50, 42, .65),
   chestnut: () => `<path d="M50 14 v8" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M50 20 Q70 32 78 60 Q80 88 50 88 Q20 88 22 60 Q30 32 50 20Z" fill="#8a4b25" ${O}/><path d="M23 70 Q50 78 77 70 Q78 88 50 88 Q22 88 23 70Z" fill="#d9b48a" ${O}/>` + hl(38, 44) + face(50, 54, .8),
 };
 
@@ -173,13 +176,14 @@ const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const FRUITS = [
   { name: 'Pomme', shape: 'round', c: '#ff5a4e', m: [1, 2, 3, 4, 8, 9, 10, 11, 12] },
   { name: 'Poire', shape: 'pear', c: '#c9d94a', m: [1, 2, 3, 8, 9, 10, 11, 12] },
-  { name: 'Orange', shape: 'round', c: '#ff9f1c', tex: 'dots', m: [1, 2, 3, 4, 12] },
-  { name: 'Clémentine', shape: 'round', c: '#ff7a00', top: 'none', tex: 'dots', m: [1, 2, 11, 12] },
-  { name: 'Citron', shape: 'oval', c: '#ffe14d', nubs: true, tex: 'dots', m: [1, 2, 3, 4, 12] },
-  { name: 'Pamplemousse', shape: 'round', c: '#ffb36b', top: 'none', tex: 'dots', m: [1, 2, 3, 4] },
+  { name: 'Orange', note: 'Surtout d’Espagne.', shape: 'round', c: '#ff9f1c', tex: 'dots', m: [1, 2, 3, 4, 12] },
+  { name: 'Clémentine', alias: 'mandarine', note: 'Surtout de Corse.', shape: 'round', c: '#ff7a00', top: 'none', tex: 'dots', m: [1, 2, 11, 12] },
+  { name: 'Citron', note: 'Surtout d’Espagne et de Corse.', shape: 'oval', c: '#ffe14d', nubs: true, tex: 'dots', m: [1, 2, 3, 4, 12] },
+  { name: 'Pamplemousse', alias: 'pomelo', note: 'Surtout de Corse.', shape: 'round', c: '#ffb36b', top: 'none', tex: 'dots', m: [1, 2, 3, 4] },
+  { name: 'Avocat', shape: 'avocado', note: 'Importé, surtout d’Espagne : il ne pousse pas en France métropolitaine.', m: [1, 2, 3, 4, 11, 12] },
   { name: 'Kiwi', shape: 'oval', c: '#9b6b3c', tex: 'dots', m: [1, 2, 3, 4, 11, 12] },
   { name: 'Kaki', shape: 'round', c: '#ff8c1a', top: 'sepal', m: [10, 11, 12] },
-  { name: 'Châtaigne', shape: 'chestnut', m: [10, 11, 12] },
+  { name: 'Châtaigne', alias: 'marron', shape: 'chestnut', m: [10, 11, 12] },
   { name: 'Coing', shape: 'pear', c: '#f2d04b', m: [10, 11] },
   { name: 'Rhubarbe', shape: 'stalk', kind: 'rhubarb', c: '#e0435a', m: [4, 5, 6] },
   { name: 'Fraise', shape: 'strawberry', m: [5, 6, 7] },
@@ -190,7 +194,7 @@ const FRUITS = [
   { name: 'Framboise', shape: 'bumpy', c: '#ff4f79', m: [6, 7, 8, 9] },
   { name: 'Melon', shape: 'round', c: '#f2c063', top: 'none', tex: 'lines', m: [6, 7, 8, 9] },
   { name: 'Pastèque', shape: 'watermelon', m: [7, 8, 9] },
-  { name: 'Myrtille', shape: 'round', c: '#5466c9', top: 'crown', m: [7, 8, 9] },
+  { name: 'Myrtille', alias: 'bleuet', shape: 'round', c: '#5466c9', top: 'crown', m: [7, 8, 9] },
   { name: 'Prune', shape: 'oval', c: '#7b4fa0', vertical: true, crease: true, m: [7, 8, 9] },
   { name: 'Groseille', shape: 'cluster', c: '#e8304a', m: [6, 7, 8] },
   { name: 'Mûre', shape: 'bumpy', c: '#4b2a5e', m: [8, 9] },
@@ -199,7 +203,7 @@ const FRUITS = [
 ];
 const LEGUMES = [
   { name: 'Carotte', shape: 'long', c: '#ff8a2a', m: ALL },
-  { name: 'Pomme de terre', shape: 'oval', c: '#d9a86c', tex: 'dots', m: ALL },
+  { name: 'Pomme de terre', alias: 'patate', shape: 'oval', c: '#d9a86c', tex: 'dots', m: ALL },
   { name: 'Oignon', shape: 'bulb', c: '#e8a25a', c2: '#d98b3a', lines: true, m: ALL },
   { name: 'Poireau', shape: 'stalk', c: '#f7f7ee', c2: '#5fb84a', m: [1, 2, 3, 4, 9, 10, 11, 12] },
   { name: 'Céleri', shape: 'stalk', c: '#d6eca8', c2: '#7cc84b', m: [1, 2, 9, 10, 11, 12] },
@@ -209,15 +213,15 @@ const LEGUMES = [
   { name: 'Chou', shape: 'leafy', c: '#b6e07c', c2: '#6cb84a', m: [1, 2, 3, 10, 11, 12] },
   { name: 'Chou-fleur', shape: 'tree', c: '#f7efd6', leaves: true, m: [1, 2, 3, 9, 10, 11, 12] },
   { name: 'Endive', shape: 'bulb', c: '#fffbea', c2: '#efe57a', lines: true, m: [1, 2, 3, 4, 10, 11, 12] },
-  { name: 'Mâche', shape: 'rosette', c: '#4f9e3a', m: [1, 2, 3, 10, 11, 12] },
+  { name: 'Mâche', alias: 'doucette', shape: 'rosette', c: '#4f9e3a', m: [1, 2, 3, 10, 11, 12] },
   { name: 'Chou de Bruxelles', shape: 'sprouts', c: '#8fcf5a', m: [1, 2, 10, 11, 12] },
   { name: 'Topinambour', shape: 'oval', c: '#c9926b', nubs: true, tex: 'dots', m: [1, 2, 3, 10, 11, 12] },
-  { name: 'Potiron', shape: 'squash', c: '#ff8c2a', m: [1, 9, 10, 11, 12] },
+  { name: 'Potiron', alias: 'courge citrouille butternut', shape: 'squash', c: '#ff8c2a', m: [1, 9, 10, 11, 12] },
   { name: 'Champignon', shape: 'mushroom', c: '#c58e5b', m: [9, 10, 11] },
   { name: 'Épinard', shape: 'leaf', c: '#3f9b3c', m: [3, 4, 5, 9, 10, 11] },
   { name: 'Radis', shape: 'bulb', c: '#ffffff', c2: '#ff3d6e', leaves: GREEN, root: true, m: [4, 5, 6, 7, 8, 9] },
   { name: 'Asperge', shape: 'stalk', kind: 'asparagus', c: '#8fcf5a', m: [4, 5, 6] },
-  { name: 'Salade', shape: 'leafy', c: '#d4f59a', c2: '#8fd14f', m: [4, 5, 6, 7, 8, 9, 10] },
+  { name: 'Salade', alias: 'laitue', shape: 'leafy', c: '#d4f59a', c2: '#8fd14f', m: [4, 5, 6, 7, 8, 9, 10] },
   { name: 'Petits pois', shape: 'pod', m: [5, 6, 7] },
   { name: 'Artichaut', shape: 'artichoke', m: [5, 6, 7, 8, 9] },
   { name: 'Concombre', shape: 'cucumber', c: '#5cae4a', m: [5, 6, 7, 8, 9] },
@@ -235,43 +239,59 @@ const LEGUMES = [
 // ---------- UI ----------
 const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 const today = new Date().getMonth() + 1;
-const state = { tab: localStorage.getItem('tab') || 'fruits', month: today };
+const state = { tab: localStorage.getItem('tab') || 'fruits', month: today, q: '' };
+const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const key = (i) => (FRUITS.includes(i) ? 'f' : 'l') + (FRUITS.includes(i) ? FRUITS : LEGUMES).indexOf(i);
+const byKey = (k) => (k[0] === 'f' ? FRUITS : LEGUMES)[+k.slice(1)];
 const $ = (s) => document.querySelector(s);
 const prev = (m) => (m === 1 ? 12 : m - 1);
 const next = (m) => (m === 12 ? 1 : m + 1);
 
 function render() {
-  const list = (state.tab === 'fruits' ? FRUITS : LEGUMES).filter((i) => i.m.includes(state.month));
   $('#month').textContent = MOIS[state.month - 1];
   $('#today').hidden = state.month === today;
-  $('#count').textContent = `${list.length} ${state.tab === 'fruits' ? 'fruits' : 'légumes'} de saison`;
-  document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === state.tab));
+  document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', !state.q && b.dataset.tab === state.tab));
   document.body.dataset.tab = state.tab;
-  const all = state.tab === 'fruits' ? FRUITS : LEGUMES;
+  $('#clear').hidden = !state.q;
+  const card = (i, tag, off = false) => `<button class="card${off ? ' off' : ''}" data-k="${key(i)}">${tag}${draw(i)}<span class="name">${i.name}</span></button>`;
+
+  if (state.q) { // recherche dans les fruits ET les légumes, quel que soit le mois
+    const q = norm(state.q), q2 = q.replace(/s$/, '');
+    const found = [...FRUITS, ...LEGUMES].filter((i) => { const t = norm(i.name + ' ' + (i.alias || '')); return t.includes(q) || t.includes(q2); });
+    $('#count').textContent = found.length ? `${found.length} résultat${found.length > 1 ? 's' : ''} en ${MOIS[state.month - 1].toLowerCase()}` : '';
+    $('#grid').innerHTML = found.length
+      ? found.map((i) => { const ok = i.m.includes(state.month); return card(i, ok ? '<span class="tag ok">De saison ✓</span>' : '<span class="tag no">Pas de saison</span>', !ok); }).join('')
+      : `<p class="empty">Rien trouvé pour « ${state.q.replace(/[<>&"]/g, '')} » 🥲<br>Il n'est peut-être pas encore dans l'app.</p>`;
+    return;
+  }
+  const list = (state.tab === 'fruits' ? FRUITS : LEGUMES).filter((i) => i.m.includes(state.month));
+  $('#count').textContent = `${list.length} ${state.tab === 'fruits' ? 'fruits' : 'légumes'} de saison`;
   $('#grid').innerHTML = list.map((i) => {
     const full = i.m.length === 12;
     const tag = full ? '' : !i.m.includes(prev(state.month)) ? '<span class="tag new">Nouveau !</span>' : !i.m.includes(next(state.month)) ? '<span class="tag end">Dernier mois</span>' : '';
-    return `<button class="card" data-i="${all.indexOf(i)}">${tag}${draw(i)}<span class="name">${i.name}</span></button>`;
+    return card(i, tag);
   }).join('');
 }
 
 function openSheet(item) {
-  $('#sheet-body').innerHTML = `${draw(item)}<h2>${item.name}</h2>
+  $('#sheet-body').innerHTML = `${draw(item)}<h2>${item.name}</h2>${item.note ? `<p class="note">${item.note}</p>` : ''}
     <div class="months">${MOIS.map((m, k) => `<span class="${item.m.includes(k + 1) ? 'on' : ''} ${k + 1 === state.month ? 'cur' : ''}">${m.slice(0, 3)}</span>`).join('')}</div>`;
   $('#sheet').showModal();
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-tab],[data-i],#prev,#next,#today');
+  const t = e.target.closest('[data-tab],[data-k],#prev,#next,#today,#clear');
   if (e.target.id === 'sheet') return $('#sheet').close();
   if (!t) return;
-  if (t.dataset.tab) { state.tab = t.dataset.tab; localStorage.setItem('tab', state.tab); window.scrollTo({ top: 0 }); }
-  else if (t.dataset.i) return openSheet((state.tab === 'fruits' ? FRUITS : LEGUMES)[+t.dataset.i]);
+  if (t.dataset.tab) { state.tab = t.dataset.tab; state.q = $('#q').value = ''; localStorage.setItem('tab', state.tab); window.scrollTo({ top: 0 }); }
+  else if (t.dataset.k) return openSheet(byKey(t.dataset.k));
+  else if (t.id === 'clear') { state.q = $('#q').value = ''; $('#q').focus(); }
   else if (t.id === 'prev') state.month = prev(state.month);
   else if (t.id === 'next') state.month = next(state.month);
   else if (t.id === 'today') state.month = today;
   render();
 });
+document.addEventListener('input', (e) => { if (e.target.id === 'q') { state.q = e.target.value; window.scrollTo({ top: 0 }); render(); } });
 
 // ---------- Décor du thème : personnage dans le coin + particules ----------
 const svg = (inner) => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;

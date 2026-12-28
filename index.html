@@ -63,6 +63,15 @@
   #fx span { position: absolute; top: -30px; animation: fall linear infinite; }
   #fx svg { width: 100%; height: 100%; display: block; }
   @keyframes fall { 0% { transform: translate(0, -5vh) rotate(0); } 50% { transform: translate(var(--sway), 50vh) rotate(180deg); } 100% { transform: translate(0, 110vh) rotate(360deg); } }
+  .search { display: flex; align-items: center; gap: 8px; margin-top: 8px; background: var(--card); color: var(--ink); border: 3px solid var(--ink); border-radius: 99px; padding: 4px 6px 4px 14px; box-shadow: 0 3px 0 var(--ink); }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); padding: 8px 0; }
+  .search input::-webkit-search-cancel-button { display: none; }
+  #clear { border: 0; background: var(--ink); color: var(--card); width: 30px; height: 30px; border-radius: 50%; font-size: 14px; font-weight: 900; cursor: pointer; }
+  .card.off svg, .card.off .name { opacity: .45; filter: grayscale(.7); }
+  .tag.ok { background: #b8f0a0; }
+  .tag.no { background: #e6ddd0; }
+  .empty { grid-column: 1 / -1; text-align: center; font-weight: 800; font-size: 17px; line-height: 1.5; background: var(--card); border: 3px solid var(--ink); border-radius: 24px; padding: 24px; }
+  .note { margin: -6px 0 14px; font-size: 14px; font-weight: 700; opacity: .7; }
   #grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; padding: 8px 16px 16px; }
   .card {
     position: relative; display: flex; flex-direction: column; align-items: center;
@@ -122,6 +131,11 @@
       <button id="next" aria-label="Mois suivant">›</button>
     </div>
     <div class="sub"><span id="count"></span><button id="today" hidden>Revenir à aujourd'hui</button></div>
+    <div class="search">
+      <span aria-hidden="true">🔍</span>
+      <input id="q" type="search" placeholder="Chercher un fruit ou un légume…" autocomplete="off" enterkeyhint="search" aria-label="Chercher un fruit ou un légume">
+      <button id="clear" hidden aria-label="Effacer la recherche">✕</button>
+    </div>
   </header>
 
   <main id="grid"></main>
